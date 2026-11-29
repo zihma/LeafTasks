@@ -1,9 +1,10 @@
 'use strict';
 // Adapted from UI Moments by Guanmo. See UI-Moments-LICENSE.txt and README.md.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const motionTimeScale = 1.5;
 function playMotion(node, frames, duration, easing = 'ease-out') {
   if (!node || reducedMotion.matches || !node.animate) return;
-  return node.animate(frames, {duration, easing});
+  return node.animate(frames, {duration: duration * motionTimeScale, easing});
 }
 function scatter(anchor, leaves = false) {
   if (!anchor || reducedMotion.matches || !anchor.animate) return;
@@ -25,7 +26,7 @@ function scatter(anchor, leaves = false) {
       {transform:`translate(${x * 1.18}px,${y + (leaves ? 22 : 0)}px) rotate(${i * 49}deg) scale(.45)`, opacity:0}
     ], leaves ? 790 : 430,'cubic-bezier(.15,.75,.3,1)');
   }
-  setTimeout(() => area.remove(), leaves ? 820 : 460);
+  setTimeout(() => area.remove(), (leaves ? 820 : 460) * motionTimeScale);
 }
 function flipTab(start, tab) {
   const delta = start.left - tab.getBoundingClientRect().left;
@@ -64,6 +65,6 @@ function finishCard(card, refresh) {
     {height,marginBottom:margin,opacity:1,transform:'none'},
     {height,marginBottom:margin,opacity:1,transform:'none',offset:.6},
     {height:'0px',marginBottom:'0px',opacity:0,transform:'translateX(12px)'}
-  ],{duration:580,easing:'ease-in-out',fill:'forwards'});
+  ],{duration:580 * motionTimeScale,easing:'ease-in-out',fill:'forwards'});
   animation.onfinish = animation.oncancel = refresh;
 }

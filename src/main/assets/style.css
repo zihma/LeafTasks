@@ -100,22 +100,22 @@ nav .active {position:relative;z-index:1;isolation:isolate;background:transparen
 .subTick input:checked + svg {background:var(--accent);border-color:var(--accent);stroke-dashoffset:0}
 .subTick input:focus-visible + svg {outline:2px solid var(--accent);outline-offset:3px}
 @media (prefers-reduced-motion:no-preference) {
-  .subTick svg {transition:stroke-dashoffset .3s ease .05s,background-color .2s}
+  .subTick svg {transition:stroke-dashoffset .45s ease .075s,background-color .3s}
 }
 
 /* Keep the completed item in place long enough to read its check and strike. */
 .finishing {overflow:hidden;pointer-events:none}
-.finishing .circle span {position:relative;display:grid;place-items:center;background:var(--accent);border-color:var(--accent);animation:check-pop 310ms ease-out}
+.finishing .circle span {position:relative;display:grid;place-items:center;background:var(--accent);border-color:var(--accent);animation:check-pop 465ms ease-out}
 .finishing .circle span::after {
   content:"";display:block;width:12px;height:10px;background:white;
   clip-path:polygon(0 50%,14% 35%,39% 62%,85% 5%,100% 18%,40% 96%);
-  animation:draw-check 230ms ease-out both;
+  animation:draw-check 345ms ease-out both;
 }
 .finishing .title {
   display:inline;color:#537663;
   background:linear-gradient(currentColor,currentColor) left 54% / 100% 1.5px no-repeat;
   -webkit-box-decoration-break:clone;box-decoration-break:clone;
-  animation:strike-title 260ms 60ms ease-out both;
+  animation:strike-title 390ms 90ms ease-out both;
 }
 @keyframes draw-check {from {transform:scaleX(0);transform-origin:left} to {transform:scaleX(1);transform-origin:left}}
 @keyframes check-pop {0% {transform:scale(.8)} 60% {transform:scale(1.22)} 100% {transform:scale(1)}}
