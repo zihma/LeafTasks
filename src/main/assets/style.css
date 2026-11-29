@@ -85,3 +85,20 @@ input[type=checkbox] {accent-color:var(--accent);width:19px;height:19px}
 .danger {color:#964838;margin-right:auto}.link {color:var(--accent);font-weight:600}.small {min-width:44px}
 #toast {position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#224c3e;color:white;padding:10px 16px;border-radius:16px;font-size:14px;z-index:5}
 body.modal {overflow:hidden}
+
+/* Animated surfaces and marks from UI Moments, recolored for LeafTasks. */
+nav .active {position:relative;z-index:1;isolation:isolate;background:transparent;box-shadow:none}
+.tabSurface {position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#285f49;pointer-events:none}
+.star,.emptyMark {position:relative}
+.particles {position:absolute;inset:0;pointer-events:none}
+.particles i {position:absolute;top:50%;left:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#499a70;opacity:0}
+.particles i:nth-child(even) {background:#a3c85b}
+.leaves i {width:10px;height:6px;border-radius:80% 10% 75% 15%}
+.subTick {position:relative;display:grid;width:44px;height:44px;flex:none;place-items:center;cursor:pointer}
+.subTick input[type=checkbox] {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.subTick svg {width:22px;height:22px;pointer-events:none;border:1.5px solid #739480;border-radius:7px;fill:none;stroke:white;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:18;stroke-dashoffset:18}
+.subTick input:checked + svg {background:var(--accent);border-color:var(--accent);stroke-dashoffset:0}
+.subTick input:focus-visible + svg {outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference) {
+  .subTick svg {transition:stroke-dashoffset .3s ease .05s,background-color .2s}
+}
