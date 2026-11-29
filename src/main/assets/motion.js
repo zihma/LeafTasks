@@ -36,3 +36,34 @@ function flipTab(start, tab) {
     {transform:`rotateY(${turn * 180}deg)`}
   ], 390, 'cubic-bezier(.45,.05,.25,1)');
 }
+
+function revealCard(card) {
+  const bounds = card.getBoundingClientRect();
+  const dockTop = document.getElementById('add').getBoundingClientRect().top;
+  if (bounds.top < 0 || bounds.bottom > dockTop) {
+    card.scrollIntoView({block:'center',behavior:'auto'});
+  }
+  playMotion(card,[
+    {opacity:.15,transform:'translateY(22px) scale(.94)',clipPath:'inset(0 0 48% 0 round 20px)'},
+    {opacity:1,transform:'translateY(-2px) scale(1.008)',clipPath:'inset(0 round 20px)',offset:.73},
+    {opacity:1,transform:'none',clipPath:'inset(0 round 0px)'}
+  ],520,'cubic-bezier(.2,.75,.25,1)');
+  playMotion(card.querySelector('.row'),[
+    {backgroundColor:'#afdfb8'}, {backgroundColor:getComputedStyle(card.querySelector('.row')).backgroundColor}
+  ],800);
+}
+
+function finishCard(card, refresh) {
+  if (reducedMotion.matches || !card.animate) { refresh(); return; }
+  const height = card.offsetHeight+'px';
+  const margin = getComputedStyle(card).marginBottom;
+  card.classList.add('finishing');
+  card.setAttribute('inert','');
+  card.querySelectorAll('button').forEach(button=>button.disabled=true);
+  const animation = card.animate([
+    {height,marginBottom:margin,opacity:1,transform:'none'},
+    {height,marginBottom:margin,opacity:1,transform:'none',offset:.6},
+    {height:'0px',marginBottom:'0px',opacity:0,transform:'translateX(12px)'}
+  ],{duration:580,easing:'ease-in-out',fill:'forwards'});
+  animation.onfinish = animation.oncancel = refresh;
+}

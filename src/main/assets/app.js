@@ -11,13 +11,13 @@ function notify(message) {
   clearTimeout(messageTimer);
   messageTimer = setTimeout(() => $('toast').hidden = true, 2300);
 }
-function change(edit) {
+function change(edit, updateView = render) {
   const next = JSON.parse(JSON.stringify(state));
   edit(next);
   try { localStorage.setItem(stateKey, JSON.stringify(next)); }
   catch (error) { notify('保存失败，请检查设备存储空间'); return false; }
   state = next;
-  render();
+  updateView();
   return true;
 }
 function el(tag, cls, text) {
@@ -48,7 +48,18 @@ function taskRow(task) {
   const row = el('div','row'+(task.done?' completed':''));
   const toggle = key => change(s => { const t = s.tasks.find(x=>x.id===task.id); t[key]=!t[key]; });
   const check = button('','circle',()=>{
-    if (toggle('done') && !task.done) scatter($('pending').querySelector('.emptyMark'), true);
+    if (task.done) {
+      toggle('done');
+      return;
+    }
+    change(s => { s.tasks.find(t=>t.id===task.id).done=true; }, () => {
+      finishCard(card, () => {
+        // A later action may already have refreshed the list.
+        if (!card.isConnected) return;
+        render();
+        scatter($('pending').querySelector('.emptyMark'), true);
+      });
+    });
   }, (task.done?'恢复任务':'完成任务')+' '+task.title);
   check.append(el('span','',task.done?'✓':''));
   const body = button('','body',()=>editTask(task));
@@ -69,6 +80,7 @@ function taskRow(task) {
   star.setAttribute('aria-pressed',String(task.star));
   row.append(check,body,star);
   const card = el('div','taskCard');
+  card.id='task-'+task.id;
   const cap = el('div','cap');
   const label = task.done ? '已完成' : task.date ? dateLabel(task.date)+'截止' : '待处理';
   const late = !task.done && task.date && task.date < localDate(new Date());
@@ -206,10 +218,18 @@ function editTask(task) {
     }
     const values={title:title.value.trim(),note:note.value,list:list.value,date:date.value,star:star.checked,
       subs:Array.from(subs.children,r=>({title:r.querySelector('input[type=text]').value.trim(),done:r.querySelector('input[type=checkbox]').checked})).filter(x=>x.title)};
+    const taskId = task ? task.id : uid();
     if(change(s=>{
       if(task) Object.assign(s.tasks.find(t=>t.id===task.id),values);
-      else s.tasks.unshift(Object.assign({id:uid(),done:false},values));
-    })) {hide();notify('任务已保存');}
+      else {
+        s.tasks.unshift(Object.assign({id:taskId,done:false},values));
+        if (s.view!=='star' || !values.star) s.view=values.list;
+      }
+    })) {
+      hide();
+      if (!task) revealCard($('task-'+taskId));
+      notify(task?'任务已保存':'任务已添加');
+    }
   }));
   dialog.append(foot);
   if(!task) title.focus();
