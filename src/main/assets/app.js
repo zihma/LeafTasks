@@ -36,13 +36,43 @@ function button(label, cls, action, description) {
 function localDate(d) {
   return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 }
-function dateLabel(value) {
-  const today = new Date(), tomorrow = new Date();
+function dateLabel(value, today) {
+  const tomorrow = new Date(today);
   tomorrow.setDate(today.getDate()+1);
   if (value === localDate(today)) return '今天';
   if (value === localDate(tomorrow)) return '明天';
   const [year,month,day] = value.split('-');
   return (year === String(today.getFullYear()) ? '' : year+'年') + Number(month)+'月'+Number(day)+'日';
+}
+function deadlineLabel(value, now) {
+  const [year, month, day] = value.split('-').map(Number);
+  // A date-only task is due through the end of that day in local time.
+  const end = new Date(0);
+  end.setHours(0,0,0,0);
+  end.setFullYear(year,month-1,day+1);
+  const remaining = end - now;
+  const date = dateLabel(value,now)+'截止';
+  if (remaining <= 0) return {text:date+' · 已逾期', late:true};
+
+  const minutes = Math.floor(remaining/60000);
+  const hours = Math.floor(minutes/60);
+  const days = Math.floor(hours/24);
+  let duration;
+  if (days) duration = days+'天'+(hours%24 ? hours%24+'小时' : '');
+  else if (hours) duration = hours+'小时'+(minutes%60 ? minutes%60+'分钟' : '');
+  else if (minutes) duration = minutes+'分钟';
+  return {text:date+' · '+(duration ? '还剩'+duration : '不到1分钟'), late:false};
+}
+function updateDeadline(badge, now) {
+  const {text,late} = deadlineLabel(badge.dataset.deadline,now);
+  if (badge.textContent !== text) badge.textContent = text;
+  badge.classList.toggle('overdue',late);
+}
+function refreshDeadlines() {
+  const now = new Date();
+  const today = now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});
+  if ($('today').textContent !== today) $('today').textContent = today;
+  $('pending').querySelectorAll('[data-deadline]').forEach(badge=>updateDeadline(badge,now));
 }
 function taskRow(task) {
   const row = el('div','row'+(task.done?' completed':''));
@@ -82,9 +112,9 @@ function taskRow(task) {
   const card = el('div','taskCard');
   card.id='task-'+task.id;
   const cap = el('div','cap');
-  const label = task.done ? '已完成' : task.date ? dateLabel(task.date)+'截止' : '待处理';
-  const late = !task.done && task.date && task.date < localDate(new Date());
-  cap.append(el('span','tabLabel'+(late?' overdue':''),label));
+  const badge = el('span','tabLabel',task.done?'已完成':'待处理');
+  if (!task.done && task.date) badge.dataset.deadline = task.date;
+  cap.append(badge);
   if (task.subs.length) {
     const count = task.subs.filter(sub=>sub.done).length;
     const progress = el('progress');
@@ -114,7 +144,6 @@ function render() {
     if(active) requestAnimationFrame(()=>{ if(tab.offsetLeft < $('tabs').scrollLeft || tab.offsetLeft+tab.offsetWidth > $('tabs').scrollLeft+$('tabs').clientWidth) $('tabs').scrollLeft=tab.offsetLeft-24; });
   });
   $('heading').textContent = lists.find(l=>l.id===state.view).name;
-  $('today').textContent = new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});
   const tasks = state.tasks.filter(t=>state.view==='star'?t.star:t.list===state.view);
   const pending = tasks.filter(t=>!t.done), done = tasks.filter(t=>t.done);
   if (state.sort==='date') pending.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
@@ -134,6 +163,7 @@ function render() {
   $('finished').hidden = !done.length;
   $('doneCount').textContent = '已完成（'+done.length+'）';
   $('done').replaceChildren(...done.map(taskRow));
+  refreshDeadlines();
 }
 function hide() {
   $('shade').hidden=true; document.body.classList.remove('modal');
@@ -255,5 +285,10 @@ function manageLists() {
 $('add').onclick=()=>editTask(null);
 $('manage').onclick=manageLists;
 $('sort').onclick=()=>change(s=>s.sort=s.sort==='date'?'created':'date');
+// Refresh labels in place so a ticking deadline cannot steal focus or interrupt animations.
+setInterval(()=>{ if (!document.hidden) refreshDeadlines(); },10000);
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refreshDeadlines(); });
+window.addEventListener('pageshow',refreshDeadlines);
+window.addEventListener('focus',refreshDeadlines);
 render();
 
