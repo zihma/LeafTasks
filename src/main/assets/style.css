@@ -48,8 +48,9 @@ progress::-webkit-progress-value {background:var(--accent);border-radius:5px}
 .cap {align-items:flex-end;gap:10px}
 .tabLabel {position:relative;display:inline-flex;align-items:center;padding:9px 17px 2px;min-height:30px;font-size:12px;font-weight:600;color:#426354;background:var(--glass);border-radius:18px 18px 0 0}
 .tabLabel::after {content:"";width:11px;height:11px;position:absolute;bottom:0;left:100%;background:radial-gradient(circle at 100% 0,transparent 10.5px,var(--glass) 11px)}
+[data-deadline] {font-variant-numeric:tabular-nums;line-height:1.35}
 .overdue {color:#934b36}
-.ratio {gap:7px;padding:0 4px 5px;color:#425f50;font-size:11px;font-variant-numeric:tabular-nums}
+.ratio {flex:none;gap:7px;padding:0 4px 5px;color:#425f50;font-size:11px;font-variant-numeric:tabular-nums}
 .row {min-height:76px;gap:8px;background:var(--glass);border-radius:0 20px 20px 20px;padding:9px 8px 9px 14px}
 .circle,.star {width:44px;flex:none;padding:0;display:grid;place-items:center}
 .circle {border-radius:50%;background:#fff;box-shadow:0 2px 6px #385e4910}
